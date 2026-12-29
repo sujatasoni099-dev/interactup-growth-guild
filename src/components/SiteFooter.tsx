@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="flex flex-col items-start gap-4"><Button asChild><a href={officialWhatsAppUrl} target="_blank" rel="noreferrer">Join WhatsApp <ArrowUpRight aria-hidden="true" /></a></Button><Link to="/colleges" className="text-sm font-semibold text-primary">For Colleges</Link><Link to="/" hash="partner-with-us" className="text-sm text-muted-foreground">Brand partnerships</Link></div>
       </div>
       <div className="flex flex-col gap-6 py-7"><ContactLinks /><p className="text-xs leading-6 text-muted-foreground">6,000+ community members · 45+ campuses · 13 initiatives · 100% free</p></div>
-      <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground"><p>© 2026 InteractUp. All rights reserved.</p><Link to="/" hash="speaker-booth">Speaking practice</Link><Link to="/" hash="circle-matchmaker">Find your circle</Link><Link to="/" hash="leadership-vault">Leadership</Link></div>
+      <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground"><p className="max-w-xl">Independent concept redesign created for the InteractUp Nexus National Hackathon. Not the official InteractUp website. Official site: <a href="https://interactup.in" target="_blank" rel="noreferrer" className="underline">interactup.in</a></p><Link to="/" hash="speaker-booth">Speaking practice</Link><Link to="/" hash="circle-matchmaker">Find your circle</Link><Link to="/" hash="leadership-vault">Leadership</Link></div>
     </div>
   </footer>;
 }

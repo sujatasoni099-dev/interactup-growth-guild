@@ -2,38 +2,42 @@ export type InteractUpVideo = {
   readonly id: string;
   readonly title: string;
   readonly description: string;
+  /** Optional: a video file placed in the public/videos folder, for example "/videos/signal.mp4". */
+  readonly src?: string;
+  /** Optional: a cover image placed in the public/videos folder, for example "/videos/signal.jpg". */
+  readonly poster?: string;
 };
 
 export const videos = {
   internationalYouthSummit: {
     id: "DgfC5huvNvr",
     title: "International Youth Summit 2026",
-    description: "Delegates from across the world on one online stage.",
+    description: "Watch the reel on Instagram.",
   },
   signal: {
     id: "Dc6BUA7yLba",
     title: "SIGNAL: Pan-India Critical Thinking Competition",
-    description: "Qualifier and grand final, judged live.",
+    description: "Watch the reel on Instagram.",
   },
   brics: {
     id: "DeIs7eISf-u",
     title: "BRICS 2026 Diplomatic Championship",
-    description: "A pan-India diplomatic simulation.",
+    description: "Watch the reel on Instagram.",
   },
   nationalCommittee: {
     id: "DdIc02dSqRz",
     title: "National Committee 2026-27",
-    description: "How InteractUp's national committees work and recruit.",
+    description: "Watch the reel on Instagram.",
   },
   groupDiscussions: {
     id: "DcQcsE6ygVR",
     title: "Group discussions, made easier",
-    description: "A quick lesson from InteractUp's skills content.",
+    description: "Watch the reel on Instagram.",
   },
   businessExpos: {
     id: "DfCoh-ZSksI",
     title: "Looking for business expos?",
-    description: "InteractUp's guide to business expos and summits.",
+    description: "Watch the reel on Instagram.",
   },
 } as const satisfies Record<string, InteractUpVideo>;
 
