@@ -2,40 +2,120 @@ import { useEffect, useRef, useState } from "react";
 
 import type { InteractUpVideo } from "@/data/videos";
 
-declare global {
-  interface Window {
-    instgrm?: { Embeds: { process: () => void } };
-  }
+function InstagramGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
 }
 
-let instagramScript: Promise<boolean> | undefined;
+function PlayGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
 
-function loadInstagramScript(): Promise<boolean> {
-  if (typeof window === "undefined") return Promise.resolve(false);
-  if (window.instgrm?.Embeds) return Promise.resolve(true);
-  if (instagramScript) return instagramScript;
+function InstagramCorner({ href, title }: { href: string; title: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Open ${title} on Instagram`}
+      title="Open on Instagram"
+      onClick={(event) => event.stopPropagation()}
+      className="absolute right-3 top-3 z-20 grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    >
+      <InstagramGlyph className="size-5" />
+    </a>
+  );
+}
 
-  instagramScript = new Promise<boolean>((resolve) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[src="https://www.instagram.com/embed.js"]');
-    const script = existing ?? document.createElement("script");
-    const finish = (success: boolean) => {
-      window.clearTimeout(timeout);
-      script.removeEventListener("load", onLoad);
-      script.removeEventListener("error", onError);
-      resolve(success);
-    };
-    const onLoad = () => finish(Boolean(window.instgrm?.Embeds));
-    const onError = () => finish(false);
-    const timeout = window.setTimeout(() => finish(false), 6000);
-    script.addEventListener("load", onLoad);
-    script.addEventListener("error", onError);
-    if (!existing) {
-      script.src = "https://www.instagram.com/embed.js";
-      script.async = true;
-      document.body.appendChild(script);
+function NativeReel({ video, permalink }: { video: InteractUpVideo; permalink: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const lastTap = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const toggle = () => {
+    const element = videoRef.current;
+    if (!element) return;
+    if (element.paused) void element.play().catch(() => undefined);
+    else element.pause();
+  };
+
+  // One tap plays or pauses. A quick second tap (double tap) opens the reel on Instagram.
+  const handleTap = () => {
+    const now = Date.now();
+    if (now - lastTap.current < 320) {
+      window.clearTimeout(timer.current);
+      lastTap.current = 0;
+      videoRef.current?.pause();
+      window.open(permalink, "_blank", "noopener,noreferrer");
+      return;
     }
-  });
-  return instagramScript;
+    lastTap.current = now;
+    timer.current = window.setTimeout(toggle, 260);
+  };
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Play or pause ${video.title}. Double tap to open it on Instagram.`}
+      onClick={handleTap}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggle();
+        }
+      }}
+      className="absolute inset-0 cursor-pointer"
+    >
+      <video
+        ref={videoRef}
+        src={video.src}
+        poster={video.poster}
+        preload="metadata"
+        playsInline
+        loop
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        className="absolute inset-0 size-full object-cover"
+      />
+      {!playing && (
+        <span className="pointer-events-none absolute inset-0 grid place-items-center">
+          <span className="grid size-16 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+            <PlayGlyph className="ml-1 size-7" />
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+function LinkCard({ video, permalink }: { video: InteractUpVideo; permalink: string }) {
+  return (
+    <a
+      href={permalink}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Watch ${video.title} on Instagram`}
+      className="group absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"
+    >
+      <span className="grid size-16 place-items-center rounded-full border border-brass text-brass transition group-hover:bg-brass group-hover:text-midnight">
+        <PlayGlyph className="ml-1 size-7" />
+      </span>
+      <span className="font-mono text-[11px] uppercase tracking-widest text-ivory/70">Watch on Instagram</span>
+    </a>
+  );
 }
 
 type VideoEmbedProps = {
@@ -45,94 +125,17 @@ type VideoEmbedProps = {
 };
 
 export function VideoEmbed({ video, compact = false, className = "" }: VideoEmbedProps) {
-  const cardRef = useRef<HTMLElement>(null);
-  const embedRef = useRef<HTMLDivElement>(null);
-  const [nearViewport, setNearViewport] = useState(false);
-  const [renderedId, setRenderedId] = useState<string | null>(null);
   const permalink = `https://www.instagram.com/reel/${video.id}/`;
 
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setNearViewport(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "200px" });
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const host = embedRef.current;
-    if (!nearViewport || !host) return;
-    let cancelled = false;
-    let finished = false;
-    let frame: HTMLIFrameElement | null = null;
-    const ready = () => {
-      if (cancelled || finished) return;
-      finished = true;
-      window.clearTimeout(timeout);
-      observer.disconnect();
-      setRenderedId(video.id);
-    };
-    const observer = new MutationObserver(() => {
-      const nextFrame = host.querySelector("iframe");
-      if (nextFrame && nextFrame !== frame) {
-        frame?.removeEventListener("load", ready);
-        frame = nextFrame;
-        frame.title = `${video.title} Instagram video`;
-        frame.addEventListener("load", ready, { once: true });
-      }
-    });
-    observer.observe(host, { childList: true, subtree: true });
-    const timeout = window.setTimeout(() => {
-      if (finished || cancelled) return;
-      finished = true;
-      observer.disconnect();
-      frame?.removeEventListener("load", ready);
-      host.replaceChildren();
-    }, 6000);
-
-    // Instagram owns only this empty container, avoiding React DOM replacement conflicts.
-    const blockquote = document.createElement("blockquote");
-    blockquote.className = "instagram-media";
-    blockquote.setAttribute("data-instgrm-permalink", permalink);
-    blockquote.setAttribute("data-instgrm-version", "14");
-    host.replaceChildren(blockquote);
-    void loadInstagramScript().then((success) => {
-      if (cancelled || finished || !success) return;
-      try {
-        window.instgrm?.Embeds.process();
-      } catch {
-        // The title card and fallback link remain available.
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeout);
-      observer.disconnect();
-      frame?.removeEventListener("load", ready);
-      host.replaceChildren();
-    };
-  }, [nearViewport, permalink, video.id, video.title]);
-
-  const rendered = renderedId === video.id;
   return (
-    <article ref={cardRef} className={`reel-card border border-midnight bg-midnight text-ivory ${className}`}>
-      <div className="relative">
-        {!rendered && <div aria-hidden="true" className="video-skeleton relative flex min-h-[420px] flex-col items-center justify-center gap-5 p-6 text-center">
-          <span className={`font-headline font-medium leading-tight ${compact ? "text-xl" : "text-2xl"}`}>{video.title}</span>
-        </div>}
-        <div ref={embedRef} aria-hidden={!rendered} className={rendered ? "reel-embed" : "reel-embed reel-embed-pending"} />
+    <article className={`reel-card border border-midnight bg-midnight text-ivory ${className}`}>
+      <div className="relative aspect-[9/16] w-full overflow-hidden bg-midnight">
+        {video.src ? <NativeReel video={video} permalink={permalink} /> : <LinkCard video={video} permalink={permalink} />}
+        <InstagramCorner href={permalink} title={video.title} />
       </div>
-      <div className="flex flex-col gap-3 border-t border-ivory/20 p-4">
+      <div className="flex flex-col gap-1 border-t border-ivory/20 p-4">
+        <h3 className={`font-headline font-medium leading-tight ${compact ? "text-lg" : "text-xl"}`}>{video.title}</h3>
         <p className="text-sm leading-6 text-ivory/85">{video.description}</p>
-        <a href={permalink} target="_blank" rel="noreferrer" className="w-fit text-sm font-medium text-ivory underline decoration-brass decoration-2 underline-offset-4 hover:text-brass">
-          Watch on Instagram
-        </a>
       </div>
     </article>
   );

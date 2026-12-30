@@ -45,8 +45,8 @@ export function StartupAndCircles() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Community experiences"
-              title="Live experiences and active competitions"
-              description="From national oratory arenas in New Delhi to closed-door Bangalore builder retreats."
+              title="Programmes across the community"
+              description="Programmes you can join across the InteractUp community."
             />
             <div className="hidden gap-2 sm:flex">
               <Button variant="outline" size="icon" title="Previous gallery items" aria-label="Previous gallery items" onClick={() => scrollGallery("left")}><ArrowLeft aria-hidden="true" /></Button>
@@ -138,7 +138,7 @@ export function StartupAndCircles() {
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-moss-tint text-primary"><UsersRound aria-hidden="true" className="size-6" /></span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-secondary px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-secondary-foreground">Optimal match found</span>
+                <span className="rounded-full bg-secondary px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-secondary-foreground">Suggested for you</span>
                 <span className="font-mono text-xs text-muted-foreground">Based on your choices</span>
               </div>
               <h3 className="mt-2 font-headline text-2xl font-semibold text-foreground">{selectedProfile?.cohort ?? "Your InteractUp circle"}</h3>
@@ -148,7 +148,7 @@ export function StartupAndCircles() {
             </div>
           </div>
           <Button asChild className="shrink-0">
-            <a href={makeWhatsAppMessageUrl(`Hi InteractUp, please help me find a circle. Profile: ${selectedProfile?.label ?? profileValue}. Priority: ${selectedPriority?.label ?? priorityValue}. Commitment: ${selectedCommitment?.detail ?? commitmentValue}.`)} target="_blank" rel="noreferrer">Claim seat via WhatsApp <ArrowUpRight aria-hidden="true" /></a>
+            <a href={makeWhatsAppMessageUrl(`Hi InteractUp, please help me find a circle. Profile: ${selectedProfile?.label ?? profileValue}. Priority: ${selectedPriority?.label ?? priorityValue}. Commitment: ${selectedCommitment?.detail ?? commitmentValue}.`)} target="_blank" rel="noreferrer">Ask InteractUp on WhatsApp <ArrowUpRight aria-hidden="true" /></a>
           </Button>
         </div>
       </div>
@@ -166,11 +166,11 @@ export function StartupAndCircles() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="grid size-11 place-items-center rounded-md bg-moss-tint text-primary"><BookOpen aria-hidden="true" className="size-5" /></span>
-                  <div><p className="font-mono text-[10px] font-semibold uppercase text-moss-deep">Every Wednesday · 21:00 IST</p><h3 className="font-headline text-2xl font-semibold text-foreground">Mind Nutrients</h3></div>
+                  <div><p className="font-mono text-[10px] font-semibold uppercase text-moss-deep">Weekly peer learning, invite only</p><h3 className="font-headline text-2xl font-semibold text-foreground">Mind Nutrients</h3></div>
                 </div>
                 <span className="hidden rounded-full border border-border bg-bg-soft px-3 py-1 font-mono text-[10px] text-muted-foreground sm:inline">10 min peer lesson</span>
               </div>
-              <p className="text-sm leading-6 text-muted-foreground">Builders take turns teaching corporate casing, fintech unit economics, game theory, and modern valuation fundamentals. No professors, pure peer dissection.</p>
+              <p className="text-sm leading-6 text-muted-foreground">Groups of 6 to 7 members pick a modern topic, study it on their own and teach it in 10 minutes.</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {learningTopics.map((topic) => (
                   <div key={topic.title} className="border-l border-moss-border py-1 pl-3">
@@ -181,7 +181,7 @@ export function StartupAndCircles() {
               </div>
               <PeerTeachingTimer />
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <span className="font-mono text-[10px] text-muted-foreground">Curator: Academic Directorate</span>
+                <span className="font-mono text-[10px] text-muted-foreground">Invite only</span>
                 <Button asChild variant="outline"><a href={makeWhatsAppMessageUrl("Hi InteractUp, I would like to apply for a Mind Nutrients peer-teaching invite.")} target="_blank" rel="noreferrer">Apply for invite allocation</a></Button>
               </div>
             </article>
@@ -193,12 +193,12 @@ export function StartupAndCircles() {
                   <div><p className="font-mono text-[10px] font-semibold uppercase text-moss-deep">Build with complementary skills</p><h3 className="font-headline text-2xl font-semibold text-foreground">Startup Launchpad</h3></div>
                 </div>
               </div>
-              <p className="text-sm leading-6 text-muted-foreground">A multi-discipline matchmaker pairing technical builders, finance strategists, and strong storytellers to help ideas find execution.</p>
+              <p className="text-sm leading-6 text-muted-foreground">Turn ideas into real execution: co-create early-stage products, get peer feedback and meet complementary builders.</p>
               <ul className="flex flex-col gap-3">
                 {startupBenefits.map((benefit) => <li key={benefit} className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />{benefit}</li>)}
               </ul>
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <span className="font-mono text-[10px] text-muted-foreground">Quarterly Pitch Arena · March 2026 (past session)</span>
+                <span className="font-mono text-[10px] text-muted-foreground">Weekly peer check-ins</span>
                 <Button asChild><a href={makeWhatsAppMessageUrl("Hi InteractUp, I would like to share a startup pitch deck for the Launchpad.")} target="_blank" rel="noreferrer">Submit pitch deck <ArrowUpRight aria-hidden="true" /></a></Button>
               </div>
             </article>
